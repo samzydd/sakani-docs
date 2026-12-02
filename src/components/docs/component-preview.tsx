@@ -25,32 +25,43 @@ import { withThemeTransition } from "@/lib/theme-transition";
  * under it, and scale is capped at 1 so blocks narrower than the column are
  * left alone rather than being blown up.
  */
-function ScaleToFit({ children }: { children: ReactNode }) {
+function ScaleToFit({ children, centered = false }: { children: ReactNode; centered?: boolean }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [{ scale, height }, setFit] = useState({ scale: 1, height: 0 });
+  const [{ scale, width, height }, setFit] = useState({ scale: 1, width: 0, height: 0 });
 
   useEffect(() => {
     const o = outer.current, i = inner.current;
     if (!o || !i) return;
+    // Centred (the expanded card): the room is the card's pane, not this wrapper (which is exactly as wide as the
+    // block). On the page the room is the wrapper's own column.
+    const host = centered ? o.parentElement : o;
+    if (!host) return;
     const measure = () => {
       const natural = i.offsetWidth;   // layout width, unaffected by the transform
-      const available = o.clientWidth;
-      if (!natural || !available) return;
+      let available = host.clientWidth;
+      if (centered) { const cs = getComputedStyle(host); available -= parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); }
+      if (!natural || available <= 0) return;
       const next = Math.min(1, available / natural);
-      setFit({ scale: next, height: i.offsetHeight * next });
+      setFit({ scale: next, width: natural * next, height: i.offsetHeight * next });
     };
     measure();
     // Both: the column resizes with the viewport, and the block's own height
     // changes as late assets (the hero image) land.
     const ro = new ResizeObserver(measure);
-    ro.observe(o);
+    ro.observe(host);
     ro.observe(i);
     return () => ro.disconnect();
-  }, []);
+  }, [centered]);
 
   return (
-    <div ref={outer} style={{ height: height || undefined }} className="overflow-hidden">
+    <div
+      ref={outer}
+      // m-auto in the pane's flex box is "safe" centring: when the block is bigger than the pane the margins fall to 0
+      // and it scrolls from its top-left instead of being clipped on both sides.
+      style={{ height: height || undefined, width: centered ? width || undefined : undefined }}
+      className={centered ? "m-auto shrink-0 overflow-hidden" : "overflow-hidden"}
+    >
       <div
         ref={inner}
         style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: "max-content" }}
@@ -367,7 +378,7 @@ function PreviewBody({
             "text-[color:var(--color-fg-default)]",
             // Lifted: the pane fills what is left under the header and scrolls on its own, whatever its kind.
             lifted
-              ? cn("min-h-0 flex-1 overflow-auto", !scaleToFit && !fullBleed && "flex p-10", center && "flex")
+              ? cn("min-h-0 flex-1 overflow-auto", !scaleToFit && !fullBleed && "flex p-10", scaleToFit && "flex p-6", center && "flex")
               : scaleToFit
                 ? "overflow-hidden"
                 : fullBleed
@@ -376,7 +387,7 @@ function PreviewBody({
           )}
         >
           {scaleToFit ? (
-            <ScaleToFit>{children}</ScaleToFit>
+            <ScaleToFit centered={lifted}>{children}</ScaleToFit>
           ) : center ? (
             <div className="m-auto p-8">{children}</div>
           ) : lifted && !fullBleed ? (
