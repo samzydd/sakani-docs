@@ -12,6 +12,8 @@ const SEMANTIC_TOKENS = [
   { name: "--color-bg-canvas", role: "Page background" },
   { name: "--color-bg-surface", role: "Card / panel background" },
   { name: "--color-bg-subtle", role: "Hover states, subtle fills" },
+  { name: "--color-bg-soft", role: "Selected or active row, such as a sidebar item" },
+  { name: "--color-bg-mild", role: "A firmer selected fill, still lighter than muted" },
   { name: "--color-fg-default", role: "Primary text" },
   { name: "--color-fg-muted", role: "Secondary text" },
   { name: "--color-border-default", role: "Default borders" },
