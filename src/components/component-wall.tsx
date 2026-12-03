@@ -871,7 +871,7 @@ export function ComponentWall() {
         <WallCard title="Charts" kind="Chart" href="/docs/components/radial-chart" description="Radial, radar and bar charts, drawn from the same tokens, that re-theme with the page." className="md:col-span-2" stageClassName="min-h-[380px]">
           {(v) => <ChartsDemo inView={v} />}
         </WallCard>
-        <WallCard title="Region Map" kind="Map" href="/docs/components/region-map" description="Regions shaded by a value, with a hover card and click-to-zoom. Outlines for the US, UK, Spain, Germany, Canada and Australia. Click a state." className="md:col-span-2" stageClassName="min-h-[420px]">
+        <WallCard title="Region Map" kind="Map" href="/docs/components/region-map" description="Regions shaded by a value, with a hover card and click-to-zoom. Outlines for the US, UK, Spain, Germany, Canada and Australia. Click a state." stageClassName="min-h-[420px]">
           {(v) => <RegionMapDemo inView={v} />}
         </WallCard>
         <WallCard title="Kanban board" kind="Block" href="/docs/blocks/kanban-board" description="A complete board with columns, cards, labels and a drag state." stageClassName="aspect-[1040/640] flex-none max-md:aspect-auto max-md:h-[360px]" padded={false}>
@@ -883,7 +883,7 @@ export function ComponentWall() {
         <WallCard title="Chain of Thought" kind="AI" href="/docs/components/chain-of-thought" description="Show an agent's work: steps on a rail with real site logos and emoji, counts, sources and a live Working line." stageClassName="min-h-[420px]">
           {(v) => <ChainDemo inView={v} />}
         </WallCard>
-        <WallCard title="Command Menu" kind="Search" href="/docs/components/command-menu" description="A ⌘K search and command palette with scopes, filter tokens, a preview pane and an Ask AI mode. It is the one this site uses. Click in and try it." stageClassName="min-h-[420px]" padded={false} reveal={90}>
+        <WallCard title="Command Menu" kind="Search" href="/docs/components/command-menu" description="A ⌘K search and command palette with scopes, filter tokens, a preview pane and an Ask AI mode. It is the one this site uses. Click in and try it." className="md:col-span-2" stageClassName="min-h-[420px]" padded={false} reveal={90}>
           {(v, d) => <CommandMenuDemo inView={v} dark={d} />}
         </WallCard>
       </div>
