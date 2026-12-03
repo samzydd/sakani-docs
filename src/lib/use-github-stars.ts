@@ -10,8 +10,8 @@ import { GITHUB_URL } from "@/lib/site";
  * number rather than whatever the last deploy saw, and the 60 requests an hour GitHub gives an
  * anonymous caller are the visitor's own, not shared across the site. One store serves every
  * badge on the page: a single request, then a refresh each minute while the tab is visible and
- * whenever it becomes visible again. A failed request (offline, rate limited) keeps the last
- * number; before the first answer there is no number, so nothing wrong is ever shown.
+ * whenever it becomes visible again. A failed request (offline, rate limited) falls back to the site's
+ * own cached /api/stars, then keeps the last number; before the first answer there is no number, so nothing wrong is ever shown.
  */
 
 const API = `https://api.github.com/repos/${GITHUB_URL.replace("https://github.com/", "")}`;
@@ -38,18 +38,32 @@ function readCache() {
   } catch { /* storage blocked or corrupt: fetch instead */ }
 }
 
+/** GitHub first, for a live number; our own cached route when GitHub refuses (rate limit) or is unreachable. */
+async function fetchCount(): Promise<number | null> {
+  for (const [url, init, pick] of [
+    [API, { headers: { Accept: "application/vnd.github+json" } }, (d: { stargazers_count?: unknown }) => d.stargazers_count],
+    ["/api/stars", {}, (d: { count?: unknown }) => d.count],
+  ] as const) {
+    try {
+      const res = await fetch(url, init);
+      if (!res.ok) continue;
+      const n = (pick as (d: unknown) => unknown)(await res.json());
+      if (typeof n === "number") return n;
+    } catch { /* try the next source */ }
+  }
+  return null;
+}
+
 async function refresh() {
   if (inFlight || Date.now() - fetchedAt < REFRESH_MS - 1000) return;
   inFlight = true;
   try {
-    const res = await fetch(API, { headers: { Accept: "application/vnd.github+json" } });
-    if (!res.ok) return;
-    const data = (await res.json()) as { stargazers_count?: unknown };
-    if (typeof data.stargazers_count !== "number") return;
+    const next = await fetchCount();
+    if (next === null) return;
     fetchedAt = Date.now();
-    if (data.stargazers_count !== count) { count = data.stargazers_count; emit(); }
+    if (next !== count) { count = next; emit(); }
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ count, at: fetchedAt })); } catch { /* ignore */ }
-  } catch { /* offline: keep the last number */ } finally {
+  } finally {
     inFlight = false;
   }
 }
