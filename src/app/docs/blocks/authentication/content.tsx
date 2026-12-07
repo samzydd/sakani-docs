@@ -1,8 +1,7 @@
 "use client";
 
-import { IconGlobe as Globe } from "@sakaniui/react/icons";
-// lucide dropped its brand icons, so the site carries its own GitHub mark.
-import { GithubIcon } from "@/components/icons/github-icon";
+// The real Google, Apple and GitHub marks Figma's Login screens use.
+import { GoogleIcon, AppleIcon, GitHubIcon } from "@/components/icons/social-icons";
 import {
   LoginBlock,
   SignUpBlock,
@@ -20,7 +19,9 @@ const LOGIN = `import { LoginBlock } from '@sakaniui/react/blocks';
 
 <LoginBlock
   socialProviders={[
-    { icon: <GithubIcon size={16} />, label: 'GitHub', onClick: signInWithGitHub },
+    { icon: <GoogleIcon />, label: 'Continue with Google', onClick: signInWithGoogle },
+    { icon: <AppleIcon />, label: 'Continue with Apple', onClick: signInWithApple },
+    { icon: <GitHubIcon />, label: 'Continue with GitHub', onClick: signInWithGitHub },
   ]}
   onSubmit={(email, password, rememberMe) => signIn({ email, password, rememberMe })}
   onForgotPassword={() => router.push('/forgot-password')}
@@ -40,8 +41,9 @@ const RECOVERY = `<ForgotPasswordBlock onSubmit={sendResetLink} />
 <TwoFactorAuthBlock onVerify={verifyCode} />`;
 
 const PROVIDERS = [
-  { icon: <GithubIcon size={16} />, label: "GitHub" },
-  { icon: <Globe size={16} />, label: "Google" },
+  { icon: <GoogleIcon />, label: "Continue with Google" },
+  { icon: <AppleIcon />, label: "Continue with Apple" },
+  { icon: <GitHubIcon />, label: "Continue with GitHub" },
 ];
 
 export default function AuthenticationPage() {
