@@ -95,7 +95,11 @@ function summarize(days: Day[]): PackageStats {
 async function packageStats(pkg: string, start: string, end: string): Promise<PackageStats | null> {
   const data = await getJson<{ downloads?: Day[] }>(`https://api.npmjs.org/downloads/range/${start}:${end}/${pkg}`);
   if (!data?.downloads?.length) return null;
-  return summarize(data.downloads);
+  // npm counts a day some hours after it ends, so the newest day can still be 0 (or part-counted). A real zero day is
+  // unheard of at this volume, so a trailing zero is dropped rather than drawn as a dip.
+  const days = data.downloads;
+  if (days[days.length - 1].downloads === 0) days.pop();
+  return summarize(days);
 }
 
 /** 0.24.1 > 0.24.0 > 0.9.0. Prereleases and stage tags are left out by the caller. */
@@ -174,7 +178,7 @@ async function dependents(id: string, name: string): Promise<number | null> {
 }
 
 export async function getAdoption(): Promise<Adoption> {
-  // npm's counts lag by about a day, so "today" is never part of the window.
+  // npm's counts lag by about a day, so "today" is never part of the window (a still-empty yesterday is dropped in packageStats).
   const end = addDays(new Date(), -1);
   const start = addDays(end, -HISTORY_DAYS);
 
