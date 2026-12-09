@@ -1,3 +1,4 @@
+import { AdoptionEstimate } from "@/components/adoption-estimate";
 import { AdoptionView } from "@/components/adoption-view";
 import { getAdoption } from "@/lib/adoption";
 import { GITHUB_URL } from "@/lib/site";
@@ -34,6 +35,8 @@ export default async function AdoptionPage() {
       </div>
 
       <AdoptionView data={data} />
+
+      <AdoptionEstimate estimate={data.estimate} figmaUsers={data.figma.users} figmaAsOf={data.figma.asOf} />
 
       <section className="mt-12 max-w-2xl">
         <h2 className="text-lg font-semibold text-ink">How to read these numbers</h2>

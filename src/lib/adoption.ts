@@ -1,5 +1,8 @@
 import { GITHUB_URL } from "@/lib/site";
 import figma from "@/lib/figma-community.json";
+import { estimateUsage, type UsageEstimate, type VersionRow } from "@/lib/adoption-estimate";
+
+export type { VersionRow };
 
 /**
  * The numbers behind /adoption: public npm download counts and the public GitHub repo.
@@ -35,8 +38,6 @@ export type PackageStats = {
   weekly: Weekly[];
 };
 
-export type VersionRow = { version: string; downloads: number };
-
 export type RepoStats = { stars: number; forks: number; watchers: number; openIssues: number };
 
 export type FigmaStats = { users: number; likes: number; asOf: string };
@@ -44,10 +45,10 @@ export type FigmaStats = { users: number; likes: number; asOf: string };
 export type Adoption = {
   react: PackageStats | null;
   mcp: PackageStats | null;
-  /** Last week's downloads of @sakaniui/react by version, newest version first. */
+  /** Last week's downloads of @sakaniui/react by version that were downloaded at all, newest version first. */
   versions: VersionRow[] | null;
-  versionsPublished: number | null;
-  latestVersion: string | null;
+  /** The estimate of real usage (see adoption-estimate.ts); null when the data it needs is missing. */
+  estimate: UsageEstimate | null;
   repo: RepoStats | null;
   /** Public GitHub repositories whose dependency graph includes the package. */
   dependents: { react: number | null; mcp: number | null };
@@ -110,25 +111,22 @@ function bySemverDesc(a: string, b: string) {
   return 0;
 }
 
-async function versionDownloads(): Promise<VersionRow[] | null> {
-  const data = await getJson<{ downloads?: Record<string, number> }>(
-    `https://api.npmjs.org/versions/${encodeURIComponent(PACKAGES.react)}/last-week`,
-  );
-  if (!data?.downloads) return null;
-  return Object.entries(data.downloads)
-    .filter(([v]) => /^\d+\.\d+\.\d+$/.test(v))
-    .map(([version, downloads]) => ({ version, downloads }))
+/**
+ * Every stable version of a package with last week's downloads, newest first. Versions nobody downloaded are in the list
+ * with 0: the estimate needs them to measure the noise floor. Null if either source fails (a partial list would skew it).
+ */
+async function versionRows(pkg: string): Promise<VersionRow[] | null> {
+  const [week, reg] = await Promise.all([
+    getJson<{ downloads?: Record<string, number> }>(`https://api.npmjs.org/versions/${encodeURIComponent(pkg)}/last-week`),
+    getJson<{ versions?: Record<string, unknown> }>(`https://registry.npmjs.org/${pkg}`, {
+      Accept: "application/vnd.npm.install-v1+json",
+    }),
+  ]);
+  if (!week?.downloads || !reg?.versions) return null;
+  return Object.keys(reg.versions)
+    .filter((v) => /^\d+\.\d+\.\d+$/.test(v))
+    .map((version) => ({ version, downloads: week.downloads?.[version] ?? 0 }))
     .sort((a, b) => bySemverDesc(a.version, b.version));
-}
-
-async function registry(): Promise<{ count: number; latest: string } | null> {
-  const data = await getJson<{ versions?: Record<string, unknown>; "dist-tags"?: { latest?: string } }>(
-    `https://registry.npmjs.org/${PACKAGES.react}`,
-    { Accept: "application/vnd.npm.install-v1+json" },
-  );
-  const latest = data?.["dist-tags"]?.latest;
-  if (!data?.versions || !latest) return null;
-  return { count: Object.keys(data.versions).length, latest };
 }
 
 async function repoStats(): Promise<RepoStats | null> {
@@ -182,11 +180,11 @@ export async function getAdoption(): Promise<Adoption> {
   const end = addDays(new Date(), -1);
   const start = addDays(end, -HISTORY_DAYS);
 
-  const [react, mcp, versions, reg, repo, depReact, depMcp] = await Promise.all([
+  const [react, mcp, reactVersions, mcpVersions, repo, depReact, depMcp] = await Promise.all([
     packageStats(PACKAGES.react, iso(start), iso(end)),
     packageStats(PACKAGES.mcp, iso(start), iso(end)),
-    versionDownloads(),
-    registry(),
+    versionRows(PACKAGES.react),
+    versionRows(PACKAGES.mcp),
     repoStats(),
     dependents(DEPENDENTS_ID.react, PACKAGES.react),
     dependents(DEPENDENTS_ID.mcp, PACKAGES.mcp),
@@ -195,9 +193,8 @@ export async function getAdoption(): Promise<Adoption> {
   return {
     react,
     mcp,
-    versions,
-    versionsPublished: reg?.count ?? null,
-    latestVersion: reg?.latest ?? null,
+    versions: reactVersions?.filter((v) => v.downloads > 0) ?? null,
+    estimate: reactVersions ? estimateUsage(reactVersions, mcpVersions, figma.users) : null,
     repo,
     dependents: { react: depReact, mcp: depMcp },
     figma,
