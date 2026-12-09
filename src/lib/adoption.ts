@@ -1,0 +1,173 @@
+import { GITHUB_URL } from "@/lib/site";
+
+/**
+ * The numbers behind /adoption: public npm download counts and the public GitHub repo.
+ *
+ * Everything here is asked of the source once an hour by the server (Next's data cache) and shared by
+ * every visitor, and every source can fail on its own: a failed call gives `null` for that source and
+ * the page shows a dash there rather than a wrong number or an error. Set GITHUB_TOKEN to lift GitHub's
+ * 60-requests-an-hour anonymous limit (the same variable /api/stars reads).
+ *
+ * These are downloads, not users. npm counts every install: CI runs, mirrors, bots, and the same person
+ * installing twice. The page says so; do not present them as unique adopters anywhere else.
+ */
+
+export const PACKAGES = { react: "@sakaniui/react", mcp: "@sakaniui/mcp" } as const;
+
+const REVALIDATE = 3600;
+const WEEKS = 13;
+
+type Day = { day: string; downloads: number };
+
+export type Weekly = { label: string; value: number };
+
+export type PackageStats = {
+  /** Sum of the last 7 complete days. */
+  week: number;
+  /** Change against the 7 days before that, in percent; null when there was nothing to compare against. */
+  weekDelta: number | null;
+  /** Sum of the last 30 complete days. */
+  month: number;
+  /** Every download npm has counted in the window we fetched (about the last 6 months). */
+  window: number;
+  /** The last 30 days, one number each, for a sparkline. */
+  spark: number[];
+  /** Thirteen weekly totals, oldest first. */
+  weekly: Weekly[];
+};
+
+export type VersionRow = { version: string; downloads: number };
+
+export type RepoStats = { stars: number; forks: number; watchers: number; openIssues: number };
+
+export type Adoption = {
+  react: PackageStats | null;
+  mcp: PackageStats | null;
+  /** Last week's downloads of @sakaniui/react by version, newest version first. */
+  versions: VersionRow[] | null;
+  versionsPublished: number | null;
+  latestVersion: string | null;
+  repo: RepoStats | null;
+  updatedAt: string;
+};
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
+
+async function getJson<T>(url: string, headers?: Record<string, string>): Promise<T | null> {
+  try {
+    const res = await fetch(url, { headers, next: { revalidate: REVALIDATE } });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+const sum = (days: Day[]) => days.reduce((n, d) => n + d.downloads, 0);
+
+function summarize(days: Day[]): PackageStats {
+  const last7 = days.slice(-7);
+  const prev7 = days.slice(-14, -7);
+  const week = sum(last7);
+  const before = sum(prev7);
+
+  const weekly: Weekly[] = [];
+  for (let i = WEEKS - 1; i >= 0; i--) {
+    const end = days.length - i * 7;
+    const chunk = days.slice(Math.max(0, end - 7), end);
+    if (chunk.length < 7) continue; // a partial week at the very start would read as a dip
+    const start = new Date(`${chunk[0].day}T00:00:00Z`);
+    weekly.push({
+      label: start.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      value: sum(chunk),
+    });
+  }
+
+  return {
+    week,
+    weekDelta: before > 0 ? ((week - before) / before) * 100 : null,
+    month: sum(days.slice(-30)),
+    window: sum(days),
+    spark: days.slice(-30).map((d) => d.downloads),
+    weekly,
+  };
+}
+
+async function packageStats(pkg: string, start: string, end: string): Promise<PackageStats | null> {
+  const data = await getJson<{ downloads?: Day[] }>(`https://api.npmjs.org/downloads/range/${start}:${end}/${pkg}`);
+  if (!data?.downloads?.length) return null;
+  return summarize(data.downloads);
+}
+
+/** 0.24.1 > 0.24.0 > 0.9.0. Prereleases and stage tags are left out by the caller. */
+function bySemverDesc(a: string, b: string) {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pb[i] - pa[i];
+  return 0;
+}
+
+async function versionDownloads(): Promise<VersionRow[] | null> {
+  const data = await getJson<{ downloads?: Record<string, number> }>(
+    `https://api.npmjs.org/versions/${encodeURIComponent(PACKAGES.react)}/last-week`,
+  );
+  if (!data?.downloads) return null;
+  return Object.entries(data.downloads)
+    .filter(([v]) => /^\d+\.\d+\.\d+$/.test(v))
+    .map(([version, downloads]) => ({ version, downloads }))
+    .sort((a, b) => bySemverDesc(a.version, b.version));
+}
+
+async function registry(): Promise<{ count: number; latest: string } | null> {
+  const data = await getJson<{ versions?: Record<string, unknown>; "dist-tags"?: { latest?: string } }>(
+    `https://registry.npmjs.org/${PACKAGES.react}`,
+    { Accept: "application/vnd.npm.install-v1+json" },
+  );
+  const latest = data?.["dist-tags"]?.latest;
+  if (!data?.versions || !latest) return null;
+  return { count: Object.keys(data.versions).length, latest };
+}
+
+async function repoStats(): Promise<RepoStats | null> {
+  const data = await getJson<{
+    stargazers_count?: number;
+    forks_count?: number;
+    subscribers_count?: number;
+    open_issues_count?: number;
+  }>(`https://api.github.com/repos/${GITHUB_URL.replace("https://github.com/", "")}`, {
+    Accept: "application/vnd.github+json",
+    ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
+  });
+  if (typeof data?.stargazers_count !== "number") return null;
+  return {
+    stars: data.stargazers_count,
+    forks: data.forks_count ?? 0,
+    watchers: data.subscribers_count ?? 0,
+    openIssues: data.open_issues_count ?? 0,
+  };
+}
+
+export async function getAdoption(): Promise<Adoption> {
+  // npm's counts lag by about a day, so "today" is never part of the window.
+  const end = addDays(new Date(), -1);
+  const start = addDays(end, -(WEEKS * 7 + 7));
+
+  const [react, mcp, versions, reg, repo] = await Promise.all([
+    packageStats(PACKAGES.react, iso(start), iso(end)),
+    packageStats(PACKAGES.mcp, iso(start), iso(end)),
+    versionDownloads(),
+    registry(),
+    repoStats(),
+  ]);
+
+  return {
+    react,
+    mcp,
+    versions,
+    versionsPublished: reg?.count ?? null,
+    latestVersion: reg?.latest ?? null,
+    repo,
+    updatedAt: new Date().toISOString(),
+  };
+}

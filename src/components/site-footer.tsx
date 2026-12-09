@@ -18,6 +18,9 @@ export function SiteFooter() {
           <a href="https://github.com/samzydd/Sakaniui" target="_blank" rel="noreferrer" className="hover:text-ink">
             GitHub
           </a>
+          <Link href="/adoption" className="hover:text-ink">
+            Adoption
+          </Link>
           <Link href="/docs" className="hover:text-ink">
             Docs
           </Link>
