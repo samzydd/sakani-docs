@@ -2,6 +2,7 @@
 
 import { AreaChart, BarChart, StatCard } from "@sakaniui/react";
 import type { Adoption } from "@/lib/adoption";
+import { useGithubStars } from "@/lib/use-github-stars";
 
 const nf = new Intl.NumberFormat("en-US");
 const num = (n: number | null | undefined) => (typeof n === "number" ? nf.format(n) : "—");
@@ -26,6 +27,9 @@ function Unavailable({ what }: { what: string }) {
 
 export function AdoptionView({ data }: { data: Adoption }) {
   const { react, mcp, repo, versions } = data;
+  // The server asks GitHub once an hour and can be rate-limited; the browser (and /api/stars behind it) is the fallback, as in the header.
+  const liveStars = useGithubStars();
+  const stars = repo?.stars ?? liveStars;
   const newest = versions?.slice(0, 8) ?? [];
 
   return (
@@ -44,7 +48,7 @@ export function AdoptionView({ data }: { data: Adoption }) {
           description="@sakaniui/mcp, the server AI assistants use"
           sparkline={mcp?.spark}
         />
-        <StatCard title="GitHub stars" value={num(repo?.stars)} description={repo ? `${num(repo.forks)} forks` : undefined} />
+        <StatCard title="GitHub stars" value={num(stars)} description={repo ? `${num(repo.forks)} forks` : undefined} />
         <StatCard
           title="Public repos using it"
           value={num(data.dependents.react)}
