@@ -9,13 +9,18 @@ import { GITHUB_URL } from "@/lib/site";
  * The browser asks GitHub itself (its CORS headers allow it), so every visitor sees the current
  * number rather than whatever the last deploy saw, and the 60 requests an hour GitHub gives an
  * anonymous caller are the visitor's own, not shared across the site. One store serves every
- * badge on the page: a single request, then a refresh each minute while the tab is visible and
+ * badge on the page: a single request, then a refresh every ten minutes while the tab is visible and
  * whenever it becomes visible again. A failed request (offline, rate limited) falls back to the site's
  * own cached /api/stars, then keeps the last number; before the first answer there is no number, so nothing wrong is ever shown.
  */
 
 const API = `https://api.github.com/repos/${GITHUB_URL.replace("https://github.com/", "")}`;
-const REFRESH_MS = 60_000;
+/**
+ * Every ten minutes, not every minute: GitHub gives an anonymous caller 60 requests an hour, so a minute-by-minute refresh
+ * spent the whole allowance on one open tab and left nothing for a reload, a second tab or anything else on the same
+ * network, which is how the count went missing. Stars change slowly; six checks an hour is plenty.
+ */
+const REFRESH_MS = 600_000;
 const CACHE_KEY = "sakaniui:github-stars";
 
 let count: number | null = null;
