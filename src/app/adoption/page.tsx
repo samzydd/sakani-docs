@@ -44,8 +44,8 @@ export default async function AdoptionPage() {
             SakaniUI is lower, and no public source can tell us by how much.
           </li>
           <li>
-            <strong className="font-medium text-ink">Read the trend, not the total.</strong> The week-over-week change and the
-            13-week chart are more honest than any single figure, because the noise is roughly constant.
+            <strong className="font-medium text-ink">Read the trend, not the total.</strong> The 13-week charts are more
+            honest than any single figure, because the noise is roughly constant.
           </li>
           <li>
             <strong className="font-medium text-ink">Release weeks spike.</strong> A new version makes every CI pipeline that

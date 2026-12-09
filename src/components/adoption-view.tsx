@@ -1,16 +1,10 @@
 "use client";
 
 import { AreaChart, BarChart, StatCard } from "@sakaniui/react";
-import type { Adoption, PackageStats } from "@/lib/adoption";
+import type { Adoption } from "@/lib/adoption";
 
 const nf = new Intl.NumberFormat("en-US");
 const num = (n: number | null | undefined) => (typeof n === "number" ? nf.format(n) : "—");
-
-function delta(s: PackageStats | null) {
-  if (!s || s.weekDelta === null) return { delta: undefined, trend: "flat" as const };
-  const d = Math.round(s.weekDelta);
-  return { delta: `${d > 0 ? "+" : ""}${d}%`, trend: d > 0 ? ("up" as const) : d < 0 ? ("down" as const) : ("flat" as const) };
-}
 
 function Panel({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
@@ -32,31 +26,21 @@ function Unavailable({ what }: { what: string }) {
 
 export function AdoptionView({ data }: { data: Adoption }) {
   const { react, mcp, repo, versions } = data;
-  const reactDelta = delta(react);
-  const mcpDelta = delta(mcp);
   const newest = versions?.slice(0, 8) ?? [];
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          title="React downloads, last 7 days"
-          value={num(react?.week)}
-          delta={reactDelta.delta}
-          trend={reactDelta.trend}
-          description="@sakaniui/react"
+          title="React downloads to date"
+          value={num(react?.total)}
+          description="@sakaniui/react, since the first release"
           sparkline={react?.spark}
         />
+        <StatCard title="React downloads, last 30 days" value={num(react?.month)} description="@sakaniui/react" />
         <StatCard
-          title="React downloads, last 30 days"
-          value={num(react?.month)}
-          description="@sakaniui/react"
-        />
-        <StatCard
-          title="MCP downloads, last 7 days"
-          value={num(mcp?.week)}
-          delta={mcpDelta.delta}
-          trend={mcpDelta.trend}
+          title="MCP downloads to date"
+          value={num(mcp?.total)}
           description="@sakaniui/mcp, the server AI assistants use"
           sparkline={mcp?.spark}
         />

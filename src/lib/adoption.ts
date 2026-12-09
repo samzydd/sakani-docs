@@ -17,20 +17,18 @@ export const PACKAGES = { react: "@sakaniui/react", mcp: "@sakaniui/mcp" } as co
 
 const REVALIDATE = 3600;
 const WEEKS = 13;
+/** The longest window npm's range endpoint accepts is 18 months; 540 days stays inside it and reaches back past the first release. */
+const HISTORY_DAYS = 540;
 
 type Day = { day: string; downloads: number };
 
 export type Weekly = { label: string; value: number };
 
 export type PackageStats = {
-  /** Sum of the last 7 complete days. */
-  week: number;
-  /** Change against the 7 days before that, in percent; null when there was nothing to compare against. */
-  weekDelta: number | null;
   /** Sum of the last 30 complete days. */
   month: number;
-  /** Every download npm has counted in the window we fetched (about the last 6 months). */
-  window: number;
+  /** Every download npm has counted since the package's first release (the window reaches back before it). */
+  total: number;
   /** The last 30 days, one number each, for a sparkline. */
   spark: number[];
   /** Thirteen weekly totals, oldest first. */
@@ -74,11 +72,6 @@ async function getJson<T>(url: string, headers?: Record<string, string>): Promis
 const sum = (days: Day[]) => days.reduce((n, d) => n + d.downloads, 0);
 
 function summarize(days: Day[]): PackageStats {
-  const last7 = days.slice(-7);
-  const prev7 = days.slice(-14, -7);
-  const week = sum(last7);
-  const before = sum(prev7);
-
   const weekly: Weekly[] = [];
   for (let i = WEEKS - 1; i >= 0; i--) {
     const end = days.length - i * 7;
@@ -92,10 +85,8 @@ function summarize(days: Day[]): PackageStats {
   }
 
   return {
-    week,
-    weekDelta: before > 0 ? ((week - before) / before) * 100 : null,
     month: sum(days.slice(-30)),
-    window: sum(days),
+    total: sum(days),
     spark: days.slice(-30).map((d) => d.downloads),
     weekly,
   };
@@ -185,7 +176,7 @@ async function dependents(id: string, name: string): Promise<number | null> {
 export async function getAdoption(): Promise<Adoption> {
   // npm's counts lag by about a day, so "today" is never part of the window.
   const end = addDays(new Date(), -1);
-  const start = addDays(end, -(WEEKS * 7 + 7));
+  const start = addDays(end, -HISTORY_DAYS);
 
   const [react, mcp, versions, reg, repo, depReact, depMcp] = await Promise.all([
     packageStats(PACKAGES.react, iso(start), iso(end)),
