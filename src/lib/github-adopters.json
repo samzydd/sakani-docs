@@ -1,0 +1,6 @@
+{
+  "using": 3,
+  "mentioning": 5,
+  "asOf": "2026-12-09",
+  "note": "Counted by hand from GitHub code search for \"@sakaniui/react\", leaving out the owner's own repositories. 'using' = other people's public repos that import the package in source or list it as a dependency (checked file by file). 'mentioning' = other public repos that only name it in docs, notes, license lists or a crawl of the site. GitHub's own Dependents page shows 1 because it only sees repos whose manifest it has indexed. Re-run the search and update the numbers and the date when you next look."
+}

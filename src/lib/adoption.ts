@@ -1,5 +1,6 @@
 import { GITHUB_URL } from "@/lib/site";
 import figma from "@/lib/figma-community.json";
+import adopters from "@/lib/github-adopters.json";
 import { estimateUsage, type UsageEstimate, type VersionRow } from "@/lib/adoption-estimate";
 
 export type { VersionRow };
@@ -50,8 +51,8 @@ export type Adoption = {
   /** The estimate of real usage (see adoption-estimate.ts); null when the data it needs is missing. */
   estimate: UsageEstimate | null;
   repo: RepoStats | null;
-  /** Public GitHub repositories whose dependency graph includes the package. */
-  dependents: { react: number | null; mcp: number | null };
+  /** A hand-kept count of other people's public repos using the package (see github-adopters.json). */
+  adopters: { using: number; mentioning: number; asOf: string };
   /** A hand-kept snapshot (see figma-community.json): Figma blocks server-side reads. */
   figma: FigmaStats;
   updatedAt: string;
@@ -148,46 +149,17 @@ async function repoStats(): Promise<RepoStats | null> {
   };
 }
 
-/**
- * GitHub's "Dependents" page counts the public repositories that depend on a package. There is no API for it,
- * so this reads the page: the count sits right after the "that depend on <package>" heading. If GitHub changes the
- * page the parse fails and the card shows a dash, never a wrong number. The ids are GitHub's own, one per package
- * linked to the repo (see the Dependents tab).
- */
-const DEPENDENTS_ID = { react: "UGFja2FnZS03MTA4OTI2OTUx", mcp: "UGFja2FnZS03MjM0ODQyNzY0" } as const;
-
-async function dependents(id: string, name: string): Promise<number | null> {
-  try {
-    const res = await fetch(`${GITHUB_URL}/network/dependents?package_id=${id}`, { next: { revalidate: REVALIDATE } });
-    if (!res.ok) return null;
-    const text = (await res.text())
-      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "")
-      .replace(/<[^>]+>/g, "\n")
-      .split("\n")
-      .map((t) => t.replace(/&nbsp;/g, " ").trim())
-      .filter(Boolean);
-    const at = text.indexOf("that depend on");
-    if (at < 0 || text[at + 1] !== name) return null;
-    const n = Number(text[at + 2]?.replace(/,/g, ""));
-    return Number.isFinite(n) ? n : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function getAdoption(): Promise<Adoption> {
   // npm's counts lag by about a day, so "today" is never part of the window (a still-empty yesterday is dropped in packageStats).
   const end = addDays(new Date(), -1);
   const start = addDays(end, -HISTORY_DAYS);
 
-  const [react, mcp, reactVersions, mcpVersions, repo, depReact, depMcp] = await Promise.all([
+  const [react, mcp, reactVersions, mcpVersions, repo] = await Promise.all([
     packageStats(PACKAGES.react, iso(start), iso(end)),
     packageStats(PACKAGES.mcp, iso(start), iso(end)),
     versionRows(PACKAGES.react),
     versionRows(PACKAGES.mcp),
     repoStats(),
-    dependents(DEPENDENTS_ID.react, PACKAGES.react),
-    dependents(DEPENDENTS_ID.mcp, PACKAGES.mcp),
   ]);
 
   return {
@@ -196,7 +168,7 @@ export async function getAdoption(): Promise<Adoption> {
     versions: reactVersions?.filter((v) => v.downloads > 0) ?? null,
     estimate: reactVersions ? estimateUsage(reactVersions, mcpVersions, figma.users) : null,
     repo,
-    dependents: { react: depReact, mcp: depMcp },
+    adopters,
     figma,
     updatedAt: new Date().toISOString(),
   };

@@ -50,13 +50,9 @@ export function AdoptionView({ data }: { data: Adoption }) {
         />
         <StatCard title="GitHub stars" value={num(stars)} description={repo ? `${num(repo.forks)} forks` : undefined} />
         <StatCard
-          title="Public repos using it"
-          value={num(data.dependents.react)}
-          description={
-            data.dependents.react === null
-              ? undefined
-              : `Projects on GitHub that depend on @sakaniui/react${data.dependents.mcp ? `, ${num(data.dependents.mcp)} on the MCP server` : ""}`
-          }
+          title="Public projects using it"
+          value={num(data.adopters.using)}
+          description={`Other people's repos on GitHub, ${num(data.adopters.mentioning)} more mention it. Hand-checked ${new Date(`${data.adopters.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`}
         />
         <StatCard
           title="Figma community users"

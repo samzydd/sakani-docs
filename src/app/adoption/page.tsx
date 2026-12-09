@@ -56,9 +56,11 @@ export default async function AdoptionPage() {
             after each release without new people arriving.
           </li>
           <li>
-            <strong className="font-medium text-ink">Repos and Figma users are the closest to real people.</strong> A project
-            that lists the package as a dependency, or a designer who duplicated the Figma file, did it on purpose. Both are
-            small, honest numbers, and GitHub only counts public repositories, so private use is invisible.
+            <strong className="font-medium text-ink">Projects and Figma users are the closest to real people.</strong> A project
+            that imports the package, or a designer who duplicated the Figma file, did it on purpose. Both are small, honest
+            numbers: the project count comes from GitHub code search, checked by hand, and only sees public repositories, so
+            private use is invisible. GitHub&rsquo;s own &ldquo;Dependents&rdquo; list shows fewer because it only counts
+            repos whose manifest it has indexed.
           </li>
           <li>
             <strong className="font-medium text-ink">Stars are interest, not use.</strong> They are shown because people look
@@ -74,7 +76,7 @@ export default async function AdoptionPage() {
           <a className="underline underline-offset-2 hover:text-ink" href={GITHUB_URL} target="_blank" rel="noreferrer">
             GitHub
           </a>{" "}
-          (the public repository API and its Dependents page), and the{" "}
+          (the public repository API and code search), and the{" "}
           <a className="underline underline-offset-2 hover:text-ink" href="https://www.figma.com/community/file/1661001585975776295" target="_blank" rel="noreferrer">
             Figma Community page
           </a>{" "}
