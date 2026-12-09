@@ -27,8 +27,8 @@ export default async function AdoptionPage() {
       <div className="mb-10 max-w-2xl">
         <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Adoption</h1>
         <p className="mt-3 text-ink-muted">
-          How much SakaniUI is being used, straight from the public npm and GitHub numbers. Nothing here is tracked on this
-          site: no analytics, no cookies.
+          How much SakaniUI is being used, from public npm, GitHub and Figma numbers. Nothing on this site follows you: visits
+          are counted with Vercel Web Analytics, which sets no cookies and keeps no personal data.
         </p>
         <p className="mt-2 text-sm text-ink-subtle">Refreshed hourly. Last read {updated} UTC.</p>
       </div>
@@ -49,8 +49,13 @@ export default async function AdoptionPage() {
           </li>
           <li>
             <strong className="font-medium text-ink">Release weeks spike.</strong> A new version makes every CI pipeline that
-            tracks <code className="rounded bg-muted px-1 py-0.5 text-xs">latest</code> fetch it again, so the bars rise
+            tracks <code className="rounded bg-muted px-1 py-0.5 text-xs">latest</code> fetch it again, so the line rises
             after each release without new people arriving.
+          </li>
+          <li>
+            <strong className="font-medium text-ink">Repos and Figma users are the closest to real people.</strong> A project
+            that lists the package as a dependency, or a designer who duplicated the Figma file, did it on purpose. Both are
+            small, honest numbers, and GitHub only counts public repositories, so private use is invisible.
           </li>
           <li>
             <strong className="font-medium text-ink">Stars are interest, not use.</strong> They are shown because people look
@@ -66,7 +71,11 @@ export default async function AdoptionPage() {
           <a className="underline underline-offset-2 hover:text-ink" href={GITHUB_URL} target="_blank" rel="noreferrer">
             GitHub
           </a>{" "}
-          (the public repository API).
+          (the public repository API and its Dependents page), and the{" "}
+          <a className="underline underline-offset-2 hover:text-ink" href="https://www.figma.com/community/file/1661001585975776295" target="_blank" rel="noreferrer">
+            Figma Community page
+          </a>{" "}
+          (Figma blocks automated reads, so that number is checked by hand and dated).
         </p>
       </section>
     </main>

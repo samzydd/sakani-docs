@@ -62,11 +62,19 @@ export function AdoptionView({ data }: { data: Adoption }) {
         />
         <StatCard title="GitHub stars" value={num(repo?.stars)} description={repo ? `${num(repo.forks)} forks` : undefined} />
         <StatCard
-          title="Releases published"
-          value={num(data.versionsPublished)}
-          description={data.latestVersion ? `Latest is ${data.latestVersion}` : undefined}
+          title="Public repos using it"
+          value={num(data.dependents.react)}
+          description={
+            data.dependents.react === null
+              ? undefined
+              : `Projects on GitHub that depend on @sakaniui/react${data.dependents.mcp ? `, ${num(data.dependents.mcp)} on the MCP server` : ""}`
+          }
         />
-        <StatCard title="Open issues" value={num(repo?.openIssues)} description={repo ? `${num(repo.watchers)} watching` : undefined} />
+        <StatCard
+          title="Figma community users"
+          value={num(data.figma.users)}
+          description={`${num(data.figma.likes)} likes, as of ${new Date(`${data.figma.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`}
+        />
       </div>
 
       <Panel title="Weekly downloads of @sakaniui/react" note="Total installs per week, the last 13 weeks. Each point is the week starting on the date shown.">
