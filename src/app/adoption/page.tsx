@@ -57,7 +57,7 @@ export default async function AdoptionPage() {
           </li>
           <li>
             <strong className="font-medium text-ink">Projects and Figma users are the closest to real people.</strong> A project
-            that imports the package, or a designer who duplicated the Figma file, did it on purpose. Both are small, honest
+            that imports the package or copies its code, or a designer who duplicated the Figma file, did it on purpose. Both are small, honest
             numbers: the project count comes from GitHub code search, checked by hand, and only sees public repositories, so
             private use is invisible. GitHub&rsquo;s own &ldquo;Dependents&rdquo; list shows fewer because it only counts
             repos whose manifest it has indexed.
