@@ -1,10 +1,10 @@
 "use client";
 
-import { DataTableBlock } from "@sakaniui/react/blocks";
 import { IconExternalLink as ExternalLink } from "@sakaniui/react/icons";
 import { PageHeader } from "@/components/docs/page-header";
 import { ComponentPreview } from "@/components/docs/component-preview";
 import { Pager } from "@/components/docs/pager";
+import { DataTableWithPhotos } from "@/components/docs/data-table-demo";
 
 const CODE = `import { DataTableBlock } from '@sakaniui/react/blocks';
 
@@ -27,12 +27,12 @@ export default function DataTableBlockPage() {
           >
             the source <ExternalLink size={13} />
           </a>{" "}
-          in to swap the columns and sample rows for your own.
+          in to swap the columns and sample rows for your own. The preview shows portraits; the block itself ships initials, and the Name column switches to a photo when a row has an <code>avatarSrc</code> and you pass it to <code>Avatar</code> as <code>src</code>.
         </p>
       </div>
 
       <ComponentPreview code={CODE} fullBleed>
-        <DataTableBlock />
+        <DataTableWithPhotos />
       </ComponentPreview>
 
       <Pager current="/docs/blocks/data-table" />
