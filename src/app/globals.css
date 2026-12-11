@@ -384,6 +384,8 @@ html.dark .noise-overlay {
   --color-bg-canvas: var(--color-neutral-50);
   --color-bg-surface: var(--color-base-white);
   --color-bg-subtle: var(--color-neutral-100);
+  --color-bg-soft: var(--color-neutral-125);
+  --color-bg-mild: var(--color-neutral-175);
   --color-bg-muted: var(--color-neutral-200);
   --color-bg-inverse: var(--color-neutral-900);
   --color-fg-default: var(--color-neutral-900);
