@@ -160,6 +160,7 @@ export const docsNav: NavGroup[] = [
     title: "Blocks",
     items: [
       { title: "Data Table", href: "/docs/blocks/data-table" },
+      { title: "Data Grid", href: "/docs/blocks/data-grid" },
       { title: "Kanban Board", href: "/docs/blocks/kanban-board" },
       { title: "App Shell", href: "/docs/blocks/app-shell" },
       { title: "Panels & Flows", href: "/docs/blocks/panels" },
