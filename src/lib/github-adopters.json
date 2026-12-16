@@ -1,6 +1,6 @@
 {
-  "using": 5,
-  "mentioning": 3,
-  "asOf": "2026-12-10",
-  "note": "Counted by hand from GitHub code search for \"sakaniui\", leaving out the owner's own repositories. 'using' = other people's public repos that import the package, list it as a dependency, or copy its code or tokens into their project with attribution (checked file by file). 'mentioning' = other public repos that only name it in docs, notes, agent skills or a crawl of the site. GitHub's own Dependents page shows 1 because it only sees repos whose manifest it has indexed. Re-run the search and update the numbers and the date when you next look."
+  "using": 8,
+  "mentioning": 14,
+  "asOf": "2026-12-16",
+  "note": "Counted by hand from GitHub code search for \"sakaniui\" (plus \"@sakaniui/react\", \"sakaniui.com\" and \"sakaniui-mcp\", which added no other repos), leaving out the owner's own repositories. 'using' = other people's public repos that import the package, list it as a dependency, or copy its code or tokens into their project with attribution (checked file by file). 'mentioning' = other public repos that only name it in docs, notes, agent skills, an MCP config, a template label or a crawl of the site. GitHub's own Dependents page shows 0 because it only sees repos whose manifest it has indexed. Re-run the search and update the numbers and the date when you next look."
 }
