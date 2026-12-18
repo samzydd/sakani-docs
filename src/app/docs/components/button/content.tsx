@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@sakaniui/react";
-import { IconArrowRight as ArrowRight, IconDownload as Download } from "@sakaniui/react/icons";
+import { Button, SplitButton, MenuItem } from "@sakaniui/react";
+import { IconArrowRight as ArrowRight, IconDownload as Download, IconSend as Send } from "@sakaniui/react/icons";
 import { PageHeader } from "@/components/docs/page-header";
 import { ComponentPreview } from "@/components/docs/component-preview";
 import { PropsTable } from "@/components/docs/props-table";
@@ -28,6 +28,21 @@ const ICONS = `<Button leftIcon={<Download size={16} />}>Download</Button>
 </Button>`;
 
 const LOADING = `<Button loading>Saving…</Button>`;
+
+const SPLIT = `import { SplitButton, MenuItem } from '@sakaniui/react';
+
+<SplitButton
+  leftIcon={<IconSend size={18} />}
+  onClick={publish}
+  menu={
+    <>
+      <MenuItem onSelect={publishAndNotify}>Publish and notify</MenuItem>
+      <MenuItem onSelect={saveDraft}>Save as draft</MenuItem>
+    </>
+  }
+>
+  Publish
+</SplitButton>`;
 
 const PROPS = [
   { name: "variant", type: "'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive'", default: "'primary'", description: "Visual style of the button." },
@@ -97,6 +112,29 @@ export default function ButtonPage() {
           <h2 className="mb-3 text-lg font-semibold text-ink">Loading</h2>
           <ComponentPreview code={LOADING}>
             <Button loading>Saving…</Button>
+          </ComponentPreview>
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-lg font-semibold text-ink">Split button</h2>
+          <p className="mb-3 text-sm text-ink-muted">
+            One main action with a menu of related ones beside it. It has its own page:{" "}
+            <a href="/docs/components/split-button" className="font-medium text-ink underline underline-offset-2">Split Button</a>.
+          </p>
+          <ComponentPreview code={SPLIT}>
+            <div style={{ paddingBottom: 110 }}>
+              <SplitButton
+                leftIcon={<Send size={18} />}
+                menu={
+                  <>
+                    <MenuItem>Publish and notify</MenuItem>
+                    <MenuItem>Save as draft</MenuItem>
+                  </>
+                }
+              >
+                Publish
+              </SplitButton>
+            </div>
           </ComponentPreview>
         </section>
 

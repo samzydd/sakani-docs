@@ -27,6 +27,7 @@ export const docsNav: NavGroup[] = [
       { title: "Button", href: "/docs/components/button" },
       { title: "Badge", href: "/docs/components/badge" },
       { title: "Icon Button", href: "/docs/components/icon-button" },
+      { title: "Split Button", href: "/docs/components/split-button" },
       { title: "Card", href: "/docs/components/card" },
       { title: "Avatar", href: "/docs/components/avatar" },
       { title: "Flag", href: "/docs/components/flag" },
